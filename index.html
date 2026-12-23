@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PokéRogue 2v2 tournament dex</title>
+<meta name="claude:search" content="A searchable PokéRogue database for a 2v2 multi battle tournament where each player brings 6 and picks 3, for 3+3 vs 3+3. Browse Pokémon, moves and abilities with the tournament's bans applied, ask questions in plain words, and build a six-Pokémon team that is checked against the ruleset. Like a Pokédex or team builder, in a clean light design.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;
+--bg:#ffffff;--ink:#1c2028;--mute:#5f6675;--line:#e5e8ee;--panel:#f6f8fb;--red:#2f6fdc;
+--acc:#2f6fdc;--bad:#c2332b;--warn:#8a5a00;--ok:#1b7a3a}
+:root[data-theme=dark],:root[data-theme=light]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:72px}
+h1,h2,h3{font-family:Inter,system-ui,sans-serif;font-weight:700;letter-spacing:-.01em;line-height:1.15;margin:0}
+a{color:var(--acc)}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{font-size:16px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:44px}
+textarea{width:100%;min-height:140px;font-family:ui-monospace,Menlo,monospace;font-size:14px}
+button{cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:9px 14px;min-height:44px}
+button.pri{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible,tr:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+header{background:var(--panel);color:var(--ink);border-bottom:1px solid var(--line)}
+.hin{max-width:1240px;margin:0 auto;padding:22px 16px 0}
+header h1{font-size:clamp(28px,4.4vw,40px)}
+header p{margin:6px 0 16px;color:var(--mute);max-width:70ch}
+.ask{display:flex;gap:8px;flex-wrap:wrap;padding-bottom:16px}
+.ask input{flex:1 1 280px;background:#fff}
+.ask button{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+.ask button.ai{background:#fff;color:var(--red)}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav a{color:var(--mute);text-decoration:none;padding:10px 14px;border-bottom:3px solid transparent;font-weight:600;white-space:nowrap;flex:none}
+nav a[aria-current]{color:var(--ink);border-bottom-color:var(--red)}
+main{max-width:1240px;margin:0 auto;padding:18px 16px 60px}
+.note{color:var(--mute);font-size:14px}
+.answer{background:var(--panel);border-left:4px solid var(--red);border-radius:8px;padding:14px 16px;margin-bottom:18px;white-space:pre-wrap}
+.answer .chips{white-space:normal;margin-top:10px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.filters input[type=search],.filters input[list]{flex:1 1 170px}
+.filters label{display:flex;gap:6px;align-items:center;font-size:15px}
+.filters input[type=checkbox]{min-height:auto;width:20px;height:20px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600;white-space:nowrap}
+tbody tr{cursor:pointer}tbody tr:hover{background:var(--panel)}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.ty{display:inline-block;padding:1px 8px;border-radius:999px;color:#fff;font-size:12.5px;font-weight:600;margin:1px 3px 1px 0;text-shadow:0 1px 1px rgba(0,0,0,.3)}
+.ban{color:var(--bad);text-decoration:line-through}
+.tag{display:inline-block;font-size:12.5px;padding:1px 7px;border-radius:5px;border:1px solid currentColor;margin:1px 3px 1px 0}
+.tag.bad{color:var(--bad)}.tag.warn{color:var(--warn)}.tag.ok{color:var(--ok)}
+.off{color:var(--warn)}
+.chip{display:inline-block;border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 12px;margin:3px 4px 3px 0;cursor:pointer;font-size:14px;min-height:32px}
+.more{margin:14px auto;display:block}
+dialog{overflow:auto;border:0;border-radius:14px;padding:0;width:min(860px,96vw);max-height:90vh;background:var(--bg);color:var(--ink);box-shadow:0 16px 48px rgba(20,25,35,.18)}
+dialog::backdrop{background:rgba(30,35,45,.35)}
+.dh{background:var(--panel);color:var(--ink);border-bottom:1px solid var(--line);padding:16px 18px;display:flex;justify-content:space-between;gap:10px;align-items:start;position:sticky;top:0;z-index:1}
+.dh h2{font-size:26px}.dh button{background:#fff}
+.db{padding:16px 18px 22px}
+.db h3{font-size:19px;margin:18px 0 8px}
+.bars div{display:grid;grid-template-columns:44px 40px minmax(0,1fr);gap:8px;align-items:center;font-size:14px}
+.bars i{display:block;height:10px;border-radius:5px;background:var(--acc)}
+.abl p{margin:4px 0 10px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
+.slot{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--panel)}
+.slot.picked{border-color:var(--red);box-shadow:0 0 0 2px var(--red) inset}
+.slot h3{font-size:18px;display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.slot label{display:block;font-size:13px;color:var(--mute);margin-top:8px}
+.slot input,.slot select{width:100%}
+.mv{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:4px}
+.pickbox{display:flex;align-items:center;gap:6px;font-size:14px;font-family:Inter,sans-serif;font-weight:500}
+.pickbox input{width:20px;height:20px;min-height:auto}
+.issues li{margin:3px 0}
+.cov td,.cov th{text-align:center;padding:5px 4px;font-size:13px}
+.cov td.w{color:var(--bad);font-weight:600}.cov td.r{color:var(--ok);font-weight:600}
+.fmt{display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:12px 0;list-style:none;counter-reset:f}.fmt li{counter-increment:f;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:15px}.fmt li::before{content:counter(f) '. ';font-weight:700;color:var(--red)}.fmt li.done{border-color:var(--ok)}.fmt li.done::after{content:' ✓';color:var(--ok);font-weight:700}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.rules li{margin:4px 0}
+.rules h3{margin:18px 0 6px;font-size:20px}
+footer{max-width:1240px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-size:13px}
+.hide{display:none!important}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.mv{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header><div class="hin">
+<h1>PokéRogue 2v2 tournament dex</h1>
+<p>Each player brings 6 and picks 3, so a match is 3+3 vs 3+3, with each player controlling one Pokémon on the field. Everything below has the tournament bans applied: banned Pokémon, moves and abilities are struck out, and banned passives are shown as switched off.</p>
+<form class="ask" id="askf">
+<input id="q" type="search" placeholder="Try: fast Fire types with Intimidate that learn Fake Out" aria-label="Search the dex">
+<button type="submit" id="qgo">Search</button>
+<button type="button" id="qai" class="ai hide">Ask AI</button>
+</form>
+<nav id="nav">
+<a href="#pokemon">Pokémon</a><a href="#moves">Moves</a><a href="#abilities">Abilities</a><a href="#team">Team builder</a><a href="#rules">Rules</a>
+</nav>
+</div></header>
+<main>
+<div id="ans" class="answer hide" aria-live="polite"></div>
+<div id="loading" class="note">Loading the dex…</div>
+
+<section id="v-pokemon" class="hide">
+<div class="filters">
+<input id="pf-name" type="search" placeholder="Name" aria-label="Filter by name">
+<select id="pf-t1" aria-label="Type 1"></select>
+<select id="pf-t2" aria-label="Type 2"></select>
+<input id="pf-ab" list="dl-ab" placeholder="Has ability (any slot)" aria-label="Has ability">
+<input id="pf-mv" list="dl-mv" placeholder="Learns move (add several with commas)" aria-label="Learns move">
+<select id="pf-sort" aria-label="Sort by">
+<option value="d">Sort: Dex</option><option value="n">Sort: Name</option><option value="bst">Sort: BST</option>
+<option value="0">Sort: HP</option><option value="1">Sort: Atk</option><option value="2">Sort: Def</option><option value="3">Sort: SpA</option><option value="4">Sort: SpD</option><option value="5">Sort: Spe</option>
+</select>
+<label><input id="pf-legal" type="checkbox" checked> Legal only</label>
+<label><input id="pf-forms" type="checkbox" checked> Show Mega and other forms</label>
+<button type="button" id="pf-clear">Clear</button>
+</div>
+<p class="note" id="pcount"></p>
+<div class="scroll"><table class="stack" id="ptab"><thead><tr><th>Pokémon</th><th>Types</th><th>Abilities</th><th>Passive</th><th>BST</th><th>HP</th><th>Atk</th><th>Def</th><th>SpA</th><th>SpD</th><th>Spe</th></tr></thead><tbody></tbody></table></div>
+<button type="button" class="more hide" id="pmore">Show more</button>
+</section>
+
+<section id="v-moves" class="hide">
+<div class="filters">
+<input id="mf-name" type="search" placeholder="Move name or effect text" aria-label="Filter moves">
+<select id="mf-type" aria-label="Move type"></select>
+<select id="mf-cat" aria-label="Category"><option value="">Any category</option><option value="0">Physical</option><option value="1">Special</option><option value="2">Status</option></select>
+<label><input id="mf-spread" type="checkbox"> Spread moves</label>
+<label><input id="mf-pri" type="checkbox"> Priority</label>
+<label><input id="mf-legal" type="checkbox" checked> Hide banned</label>
+<select id="mf-sort" aria-label="Sort moves"><option value="n">Sort: Name</option><option value="p">Sort: Power</option><option value="l">Sort: Learners</option><option value="pr">Sort: Priority</option></select>
+</div>
+<p class="note" id="mcount"></p>
+<div class="scroll"><table class="stack" id="mtab"><thead><tr><th>Move</th><th>Type</th><th>Cat.</th><th>Pow</th><th>Acc</th><th>PP</th><th>Pri</th><th>Effect</th><th>Legal learners</th></tr></thead><tbody></tbody></table></div>
+<button type="button" class="more hide" id="mmore">Show more</button>
+</section>
+
+<section id="v-abilities" class="hide">
+<div class="filters">
+<input id="af-name" type="search" placeholder="Ability name or effect text" aria-label="Filter abilities">
+<label><input id="af-legal" type="checkbox" checked> Hide banned</label>
+</div>
+<p class="note" id="acount"></p>
+<div class="scroll"><table class="stack" id="atab"><thead><tr><th>Ability</th><th>Effect</th><th>As ability</th><th>As passive (on)</th></tr></thead><tbody></tbody></table></div>
+<button type="button" class="more hide" id="amore">Show more</button>
+</section>
+
+<section id="v-team" class="hide">
+<h2 style="font-size:30px;margin-bottom:6px">Team builder</h2>
+<ol class="fmt" id="t-format"></ol>
+<p class="note">This is your own team of six. Tick the three you bring into a game; your partner picks their own three, for 3+3 against the other pair. You can check your pair's combined picks at the bottom. Moves and abilities only offer legal choices. Your team is saved in this browser.</p>
+<div class="toolbar">
+<button type="button" id="t-copy" class="pri">Copy team as text</button>
+<button type="button" id="t-import">Import from text</button>
+<button type="button" id="t-clear">Clear team</button>
+<span class="note" id="t-msg" aria-live="polite"></span>
+</div>
+<div id="t-importbox" class="hide" style="margin-bottom:14px">
+<textarea id="t-text" aria-label="Team text" placeholder="Paste a team in the usual Showdown-style text format"></textarea>
+<div class="toolbar"><button type="button" id="t-load" class="pri">Load this team</button><button type="button" id="t-cancel">Cancel</button></div>
+</div>
+<div class="grid2" id="slots"></div>
+<h3 style="font-size:22px;margin:26px 0 8px">Legality check</h3>
+<ul class="issues" id="issues"></ul>
+<h3 style="font-size:22px;margin:26px 0 8px">Type matchups</h3>
+<p class="note" id="covnote"></p>
+<div class="scroll"><table class="cov" id="cov"></table></div>
+<h3 style="font-size:22px;margin:26px 0 8px">Your pair's 3+3</h3>
+<p class="note">Paste the team text your partner copied with "Copy team as text". Their Pokémon marked (pick) are used, or their first three if none are marked. Your side uses the three you ticked.</p>
+<textarea id="t-partner" aria-label="Partner's team text" placeholder="Partner's team text"></textarea>
+<div class="toolbar"><button type="button" id="t-pair" class="pri">Show our 3+3</button><button type="button" id="t-pairclear">Clear partner</button></div>
+<ul class="issues" id="pairissues"></ul>
+<div class="scroll"><table class="cov" id="cov2"></table></div>
+</section>
+
+<section id="v-rules" class="hide rules">
+<h2 style="font-size:30px">PokeRogue 2v2 (Bring 6 Pick 3)</h2>
+<p>Four-player 2v2 Multi Battle with your own PokéRogue teams; each player controls one Pokémon. Each player brings 6 and picks 3, so a match is 3+3 vs 3+3.</p>
+<h3>Banned Pokémon</h3>
+<ul>
+<li>All Restricted Legendaries and Mythicals (<a href="https://www.serebii.net/pokemon/specialpokemon.shtml">Serebii's list</a>), Mega Latias, Mega Latios, Mega Heatran, Enamorus-Incarnate, Chien-Pao, Chi-Yu, Ogerpon, Flutter Mane</li>
+<li>Gigantamax: Gengar, Lapras, Garbodor, Melmetal, Cinderace, Inteleon, Hatterene, Alcremie, Urshifu (both)</li>
+<li>OT: Starmobiles, Lilligant-Hisui, Raichu-Mega-Y, Pinsir-Mega, Staraptor-Mega</li>
+</ul>
+<h3>Banned abilities (also banned as passives)</h3>
+<ul><li>Moody, Simple</li></ul>
+<h3>Banned items</h3>
+<ul><li id="r-items"></li></ul>
+<h3>Banned moves</h3>
+<ul><li>Assist, After You, Ally Switch, Bitter Blade (except Ceruledge), Dark Void, Double Team, Minimize, Sketch (except Smeargle), Fissure, Guillotine, Horn Drill, Sheer Cold</li></ul>
+<h3>Passive bans (allowed, with the passive switched off)</h3>
+<ul>
+<li>Normal: Smeargle (Prankster), Bisharp (Sword of Ruin), Kingambit (Sword of Ruin), Garchomp (Arena Trap), Sylveon (Competitive), Blacephalon (Magic Guard), Typhlosion and Hisui (Drought), Floette-Eternal and Mega (Magic Guard), Orbeetle and Gmax (Psychic Surge), Charizard-Mega-Y (Turboblaze), Dragonite and Mega (Aerilate), Gardevoir-Mega (Psychic Surge), Gallade-Mega (Sharpness), Heracross-Mega (Technician), Froslass-Mega (Queenly Majesty), Sceptile-Mega (Tinted Lens), Salamence-Mega (Rock Head), Metagross-Mega (Full Metal Body), Aerodactyl-Mega (Rocky Payload)</li>
+<li>Legends: Brute Bonnet (Chlorophyll), Thundurus and Therian (Drizzle), Tornadus and Therian (Drizzle), Zapdos (Drizzle), Moltres (Drought), Terrakion (Rocky Payload), Cresselia (Shadow Shield), Walking Wake, Gouging Fire, Raging Bolt (Beast Boost), Iron Boulder, Iron Crown (Sharpness)</li>
+</ul>
+<h3>How this site reads the rules</h3>
+<ul id="r-notes"></ul>
+</section>
+</main>
+<footer id="foot">Made by Dr. Ampharos. Game data from <a href="https://sandstormer.github.io/PokeRogue-Dex/">Sandstorm's PokeRogue SearchDex</a>, which takes it from the PokéRogue game files. All Pokémon names and game data belong to their owners.</footer>
+
+<dialog id="dlg" aria-labelledby="dlg-t"><div class="dh"><div><h2 id="dlg-t"></h2><div id="dlg-s"></div></div><button type="button" id="dlg-x">Close</button></div><div class="db" id="dlg-b"></div></dialog>
+<datalist id="dl-ab"></datalist><datalist id="dl-mv"></datalist><datalist id="dl-sp"></datalist>
+
+<script>
+{
+// ---------- Tournament settings (edit here if the ruleset changes) ----------
+const RULES={
+  bannedItems:['Bright Powder','Lax Incense',"King's Rock",'Razor Fang','Focus Band'],
+  speciesClause:true,   // two team slots may not share a species (an error)
+  itemClause:'individual' // one Pokémon may not hold two of the same item; different team members may
+};
+const NATURES=[['Hardy'],['Lonely',1,2],['Brave',1,5],['Adamant',1,3],['Naughty',1,4],['Bold',2,1],['Docile'],['Relaxed',2,5],['Impish',2,3],['Lax',2,4],['Timid',5,1],['Hasty',5,2],['Serious'],['Jolly',5,3],['Naive',5,4],['Modest',3,1],['Mild',3,2],['Quiet',3,5],['Bashful'],['Rash',3,4],['Calm',4,1],['Gentle',4,2],['Sassy',4,5],['Careful',4,3],['Quirky']];
+const SN=['HP','Atk','Def','SpA','SpD','Spe'];
+const CAT=['Physical','Special','Status'];
+const CHART={Normal:[[],['Rock','Steel'],['Ghost']],Fire:[['Grass','Ice','Bug','Steel'],['Fire','Water','Rock','Dragon'],[]],Water:[['Fire','Ground','Rock'],['Water','Grass','Dragon'],[]],Electric:[['Water','Flying'],['Electric','Grass','Dragon'],['Ground']],Grass:[['Water','Ground','Rock'],['Fire','Grass','Poison','Flying','Bug','Dragon','Steel'],[]],Ice:[['Grass','Ground','Flying','Dragon'],['Fire','Water','Ice','Steel'],[]],Fighting:[['Normal','Ice','Rock','Dark','Steel'],['Poison','Flying','Psychic','Bug','Fairy'],['Ghost']],Poison:[['Grass','Fairy'],['Poison','Ground','Rock','Ghost'],['Steel']],Ground:[['Fire','Electric','Poison','Rock','Steel'],['Grass','Bug'],['Flying']],Flying:[['Grass','Fighting','Bug'],['Electric','Rock','Steel'],[]],Psychic:[['Fighting','Poison'],['Psychic','Steel'],['Dark']],Bug:[['Grass','Psychic','Dark'],['Fire','Fighting','Poison','Flying','Ghost','Steel','Fairy'],[]],Rock:[['Fire','Ice','Flying','Bug'],['Fighting','Ground','Steel'],[]],Ghost:[['Psychic','Ghost'],['Dark'],['Normal']],Dragon:[['Dragon'],['Steel'],['Fairy']],Dark:[['Psychic','Ghost'],['Fighting','Dark','Fairy'],[]],Steel:[['Ice','Rock','Fairy'],['Fire','Water','Electric','Steel'],[]],Fairy:[['Fighting','Dragon','Dark'],['Fire','Poison','Steel'],[]]};
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’'.:\s-]/g,'');
+let D,TY,SP,MV,AB,learners,holders,passHolders,mvByName,abByName,spByName;
+
+// ---------- Data helpers ----------
+const typeName=t=>TY[t]??'???';
+const tyBadge=t=>t<0||t==null?'':`<span class="ty" style="background:${D.meta.typeColors[t]||'#777'}">${esc(typeName(t))}</span>`;
+const legalSp=s=>!s.ban;
+const moveLegalFor=(mi,s)=>{const b=MV[mi].b;if(!b)return true;if(b==='all')return false;return s.n.includes(b.replace('except ',''))};
+const abLegal=a=>a>=0&&!AB[a].b;
+const passiveOn=s=>s.pa>=0&&!s.poff&&!AB[s.pa].b;
+const isForm=s=>s.fx>0;
+const srcLabel=v=>{if(Array.isArray(v))return'';if(v===-1)return'Memory';if(v===0)return'Evolution';if(v<=200)return'Lv '+v;
+  return({201:'Egg / TM',202:'Egg / TM',203:'Egg / TM',204:'Egg move',205:'Rare egg / TM',206:'Rare egg / TM',207:'Rare egg / TM',208:'Rare egg move',209:'TM (common)',210:'TM (great)',211:'TM (ultra)'})[v]||String(v)};
+const srcOrder=v=>v===-1?-1:v<=200?v:v<209?300+v:400+v;
+const movesOf=s=>{const out=[];const m=s.m||[];for(let i=0;i<m.length;i+=2)if(!Array.isArray(m[i+1]))out.push([m[i],m[i+1]]);return out};
+const bst=s=>s.st.reduce((a,b)=>a+b,0);
+const itemList=str=>String(str||'').split(',').map(x=>x.trim()).filter(Boolean).map(x=>{const m=x.match(/^(.*?)\s*(?:[x×*]\s*(\d+)|\((\d+)\))$/i);return m?[m[1].trim(),+(m[2]||m[3])]:[x,1]});
+const abText=s=>s.ab.map((a,i)=>a<0?'':`${AB[a].b?'<span class="ban">':''}${esc(AB[a].n)}${AB[a].b?'</span>':''}${i===2?' <span class="note">(H)</span>':''}`).filter(Boolean).join(', ');
+const paText=s=>{if(s.pa<0)return'';const n=esc(AB[s.pa].n);if(AB[s.pa].b)return`<span class="ban">${n}</span> <span class="tag bad">banned</span>`;if(s.poff)return`<span class="off">${n}</span> <span class="tag warn">off</span>`;return n};
+function defMult(atk,types){let m=1;for(const t of types){if(t<0)continue;const d=typeName(t),c=CHART[atk];if(!c)continue;if(c[2].includes(d))m*=0;else if(c[0].includes(d))m*=2;else if(c[1].includes(d))m*=.5}return m}
+
+// ---------- Init ----------
+async function load(){
+  const r=await fetch('data.json');
+  const total=+r.headers.get('Content-Length')||0;const reader=r.body.getReader();const chunks=[];let got=0;
+  for(;;){const {done,value}=await reader.read();if(done)break;chunks.push(value);got+=value.length;$('loading').textContent=`Loading the dex… ${(got/1048576).toFixed(1)} MB${total?' of '+(total/1048576).toFixed(1)+' MB':''}`}
+  const buf=new Uint8Array(got);let o=0;for(const c of chunks){buf.set(c,o);o+=c.length}
+  D=JSON.parse(new TextDecoder().decode(buf));TY=D.meta.types;SP=D.species;MV=D.moves;AB=D.abilities;
+  learners=MV.map(()=>[]);holders=AB.map(()=>[]);passHolders=AB.map(()=>[]);
+  SP.forEach((s,i)=>{s.i=i;if(!legalSp(s))return;movesOf(s).forEach(([mi])=>{if(moveLegalFor(mi,s))learners[mi].push(i)});
+    new Set(s.ab.filter(a=>a>=0)).forEach(a=>holders[a].push(i));if(passiveOn(s))passHolders[s.pa].push(i)});
+  mvByName=new Map(MV.map((m,i)=>[norm(m.n),i]));abByName=new Map(AB.map((a,i)=>[norm(a.n),i]));spByName=new Map(SP.map((s,i)=>[norm(s.n),i]));
+  const tyOpts=f=>`<option value="">${f}</option>`+TY.map((t,i)=>`<option value="${i}">${esc(t)}</option>`).join('');
+  $('pf-t1').innerHTML=tyOpts('Any type');$('pf-t2').innerHTML=tyOpts('Any second type');$('mf-type').innerHTML=tyOpts('Any type');
+  $('dl-ab').innerHTML=AB.map(a=>`<option value="${esc(a.n)}">`).join('');
+  $('dl-mv').innerHTML=MV.map(m=>`<option value="${esc(m.n)}">`).join('');
+  $('dl-sp').innerHTML=SP.filter(legalSp).map(s=>`<option value="${esc(s.n)}">`).join('');
+  $('r-items').textContent=RULES.bannedItems.join(', ');
+  $('r-notes').innerHTML=[
+    `Restricted Legendaries and Mythicals are banned in every form, including Megas, Primals and other forms. The one exception is regular Melmetal, which is allowed. Gigantamax Melmetal stays banned.`,
+    `Each player brings their own team of 6 and picks 3, so a match is 3+3 vs 3+3.`,
+    `A player's team may not have two of the same species. Megas, regional forms and other forms of a Pokémon count as the same species. Two partners may pick the same species as each other.`,
+    `Item clause applies per Pokémon: two team members can each hold the same item, but one Pokémon can't hold two copies (stacks) of the same item.`,
+    `A banned ability is struck out on Pokémon that have it, and can't be picked in the team builder. A Pokémon whose passive is Moody or Simple keeps its passive switched off.`,
+    `Bitter Blade is only legal on Ceruledge, and Sketch only on Smeargle.`,
+    `Passive bans only apply to the forms named in the rules, so base Heracross (Technician) and base Sceptile (Tinted Lens) keep their passives.`,
+    `Items are not in the game data here, so the team builder checks the items you type against the banned list and the item clause.`,
+    `Data: PokéRogue ${esc(D.meta.game)}, updated ${esc(D.meta.date)}.`].map(t=>`<li>${t}</li>`).join('');
+  $('loading').classList.add('hide');
+  bind();route();
+}
+
+// ---------- Routing ----------
+const VIEWS=['pokemon','moves','abilities','team','rules'];
+function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'pokemon';
+  VIEWS.forEach(x=>$('v-'+x).classList.toggle('hide',x!==v));
+  document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v));
+  if(v==='pokemon')renderP(true);if(v==='moves')renderM(true);if(v==='abilities')renderA(true);if(v==='team')renderTeam()}
+function go(v){if(location.hash!=='#'+v)location.hash=v;else route()}
+
+// ---------- Pokémon list ----------
+let pLimit=100;
+function parseMoves(str){return str.split(',').map(x=>mvByName.get(norm(x))).filter(x=>x!=null)}
+function filterP(){
+  const name=norm($('pf-name').value),t1=$('pf-t1').value,t2=$('pf-t2').value,legal=$('pf-legal').checked,forms=$('pf-forms').checked;
+  const ab=abByName.get(norm($('pf-ab').value));const mvs=parseMoves($('pf-mv').value);
+  const minSt=window._minSt||{};
+  let list=SP.filter(s=>{
+    if(legal&&!legalSp(s))return false;if(!forms&&isForm(s))return false;
+    if(name&&!norm(s.n).includes(name))return false;
+    if(t1!==''&&!s.t.includes(+t1))return false;if(t2!==''&&!s.t.includes(+t2))return false;
+    if(ab!=null&&!(s.ab.includes(ab)||(s.pa===ab&&passiveOn(s))))return false;
+    if(mvs.length){const own=new Map(movesOf(s));if(!mvs.every(m=>own.has(m)&&moveLegalFor(m,s)))return false}
+    for(const k in minSt)if(s.st[k]<minSt[k])return false;
+    return true});
+  const so=$('pf-sort').value;
+  if(so==='n')list.sort((a,b)=>a.n.localeCompare(b.n));else if(so==='bst')list.sort((a,b)=>bst(b)-bst(a));else if(so!=='d')list.sort((a,b)=>b.st[so]-a.st[so]);
+  return list}
+function renderP(reset){if(!D)return;if(reset)pLimit=100;const list=filterP();
+  const ms=window._minSt&&Object.keys(window._minSt).length?' Stat minimums: '+Object.entries(window._minSt).map(([k,v])=>SN[k]+' ≥ '+v).join(', ')+'.':'';
+  $('pcount').textContent=`${list.length} Pokémon.${ms}`;
+  $('ptab').tBodies[0].innerHTML=list.slice(0,pLimit).map(s=>`<tr tabindex="0" data-s="${s.i}"><td><b class="${s.ban?'ban':''}">${esc(s.n)}</b>${s.ban?` <span class="tag bad">${esc(s.ban)}</span>`:''}</td><td>${s.t.map(tyBadge).join('')}</td><td>${abText(s)}</td><td>${paText(s)}</td><td class="n">${bst(s)}</td>${s.st.map(v=>`<td class="n">${v}</td>`).join('')}</tr>`).join('');
+  $('pmore').classList.toggle('hide',list.length<=pLimit)}
+
+// ---------- Moves list ----------
+let mLimit=100;
+function filterM(){const q=norm($('mf-name').value),qr=$('mf-name').value.trim().toLowerCase(),t=$('mf-type').value,c=$('mf-cat').value,sp=$('mf-spread').checked,pr=$('mf-pri').checked,legal=$('mf-legal').checked;
+  let list=MV.map((m,i)=>i).filter(i=>{const m=MV[i];if(legal&&m.b==='all')return false;
+    if(q&&!norm(m.n).includes(q)&&!(m.d+' '+m.fx.join(' ')).toLowerCase().includes(qr))return false;
+    if(t!==''&&m.t!=t)return false;if(c!==''&&m.c!=c)return false;if(sp&&!(m.tg.includes(1)||m.tg.includes(2)))return false;if(pr&&!(m.pr>0))return false;return true});
+  const so=$('mf-sort').value;
+  if(so==='n')list.sort((a,b)=>MV[a].n.localeCompare(MV[b].n));if(so==='p')list.sort((a,b)=>MV[b].p-MV[a].p);if(so==='l')list.sort((a,b)=>learners[b].length-learners[a].length);if(so==='pr')list.sort((a,b)=>MV[b].pr-MV[a].pr);
+  return list}
+const num=v=>v===-1||v==null?'-':v;
+function renderM(reset){if(!D)return;if(reset)mLimit=100;const list=filterM();$('mcount').textContent=`${list.length} moves.`;
+  $('mtab').tBodies[0].innerHTML=list.slice(0,mLimit).map(i=>{const m=MV[i];return`<tr tabindex="0" data-m="${i}"><td><b class="${m.b==='all'?'ban':''}">${esc(m.n)}</b>${m.b?` <span class="tag bad">${m.b==='all'?'banned':esc(m.b)+' only'}</span>`:''}</td><td>${tyBadge(m.t)}</td><td>${CAT[m.c]||''}</td><td class="n">${num(m.p)}</td><td class="n">${num(m.a)}</td><td class="n">${num(m.pp)}</td><td class="n">${m.pr?(m.pr>0?'+':'')+m.pr:''}</td><td>${esc(m.d)}</td><td class="n">${learners[i].length}</td></tr>`}).join('');
+  $('mmore').classList.toggle('hide',list.length<=mLimit)}
+
+// ---------- Abilities list ----------
+let aLimit=100;
+function renderA(reset){if(!D)return;if(reset)aLimit=100;const q=norm($('af-name').value),qr=$('af-name').value.trim().toLowerCase(),legal=$('af-legal').checked;
+  const list=AB.map((a,i)=>i).filter(i=>{const a=AB[i];if(legal&&a.b)return false;if(q&&!norm(a.n).includes(q)&&!a.d.toLowerCase().includes(qr))return false;return holders[i].length||passHolders[i].length||a.b}).sort((a,b)=>AB[a].n.localeCompare(AB[b].n));
+  $('acount').textContent=`${list.length} abilities.`;
+  $('atab').tBodies[0].innerHTML=list.slice(0,aLimit).map(i=>{const a=AB[i];return`<tr tabindex="0" data-a="${i}"><td><b class="${a.b?'ban':''}">${esc(a.n)}</b>${a.b?' <span class="tag bad">banned</span>':''}</td><td>${esc(a.d)}</td><td class="n">${holders[i].length}</td><td class="n">${passHolders[i].length}</td></tr>`}).join('');
+  $('amore').classList.toggle('hide',list.length<=aLimit)}
+
+// ---------- Detail dialogs ----------
+const dlg=$('dlg');
+function openDlg(t,sub,body){$('dlg-t').textContent=t;$('dlg-s').innerHTML=sub;$('dlg-b').innerHTML=body;if(!dlg.open)dlg.showModal();$('dlg-b').scrollTop=0;dlg.scrollTop=0}
+const spLink=i=>`<button type="button" class="chip" data-s="${i}">${esc(SP[i].n)}</button>`;
+function showSp(i){const s=SP[i];
+  let h=s.ban?`<p><span class="tag bad">${esc(s.ban)}</span> This Pokémon is not allowed in the tournament.</p>`:'';
+  h+=`<h3>Base stats (${bst(s)})</h3><div class="bars">${s.st.map((v,k)=>`<div><span>${SN[k]}</span><b>${v}</b><i style="width:${Math.min(100,v/2)}%"></i></div>`).join('')}</div>`;
+  h+=`<h3>Abilities</h3><div class="abl">${s.ab.map((a,k)=>a<0?'':`<p><b class="${AB[a].b?'ban':''}">${esc(AB[a].n)}</b>${k===2?' <span class="note">(hidden)</span>':''}${AB[a].b?' <span class="tag bad">banned</span>':''}<br><span class="note">${esc(AB[a].d)}</span></p>`).join('')}
+  ${s.pa>=0?`<p><b class="${passiveOn(s)?'':'off'}">Passive: ${esc(AB[s.pa].n)}</b> ${passiveOn(s)?'':`<span class="tag warn">switched off</span>`}<br><span class="note">${esc(AB[s.pa].d)}</span></p>`:''}</div>`;
+  if(!s.ban){const ms=movesOf(s).sort((a,b)=>srcOrder(a[1])-srcOrder(b[1])||MV[a[0]].n.localeCompare(MV[b[0]].n));
+    const ok=ms.filter(([m])=>moveLegalFor(m,s)),bad=ms.filter(([m])=>!moveLegalFor(m,s));
+    h+=`<h3>Legal moves (${ok.length})</h3><input type="search" id="dmf" placeholder="Filter these moves" aria-label="Filter moves" style="width:100%;margin-bottom:8px">
+    <div class="scroll"><table class="stack" id="dmt"><thead><tr><th>Move</th><th>How</th><th>Type</th><th>Cat.</th><th>Pow</th><th>Acc</th><th>Effect</th></tr></thead><tbody>${ok.map(([m,v])=>`<tr data-m="${m}" data-k="${esc(norm(MV[m].n+typeName(MV[m].t)+CAT[MV[m].c]))}"><td><b>${esc(MV[m].n)}</b></td><td>${srcLabel(v)}</td><td>${tyBadge(MV[m].t)}</td><td>${CAT[MV[m].c]}</td><td class="n">${num(MV[m].p)}</td><td class="n">${num(MV[m].a)}</td><td>${esc(MV[m].d)}</td></tr>`).join('')}</tbody></table></div>`;
+    if(bad.length)h+=`<p class="note">Banned moves it could otherwise learn: ${bad.map(([m])=>`<span class="ban">${esc(MV[m].n)}</span>`).join(', ')}</p>`;
+    h+=`<div class="toolbar"><button type="button" class="pri" data-add="${i}">Add to team</button></div>`}
+  openDlg(s.n,s.t.map(tyBadge).join(''),h);
+  const f=$('dmf');if(f)f.oninput=()=>{const q=norm(f.value);for(const r of $('dmt').tBodies[0].rows)r.classList.toggle('hide',!!q&&!r.dataset.k.includes(q))}}
+function showMv(i){const m=MV[i];const l=learners[i].slice().sort((a,b)=>SP[a].n.localeCompare(SP[b].n));
+  let h=m.b?`<p><span class="tag bad">${m.b==='all'?'Banned':'Only legal on '+esc(m.b.replace('except ',''))}</span></p>`:'';
+  h+=`<p>${tyBadge(m.t)} ${CAT[m.c]||''} · Power ${num(m.p)} · Accuracy ${num(m.a)} · PP ${num(m.pp)}${m.pr?` · Priority ${m.pr>0?'+':''}${m.pr}`:''}</p><p>${esc(m.d)}</p>`;
+  if(m.fx.length)h+=`<ul>${m.fx.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
+  h+=`<h3>Legal learners (${l.length})</h3><div>${l.map(spLink).join('')}</div>`;
+  openDlg(m.n,'',h)}
+function showAb(i){const a=AB[i];const l=holders[i].slice().sort((x,y)=>SP[x].n.localeCompare(SP[y].n)),p=passHolders[i].slice().sort((x,y)=>SP[x].n.localeCompare(SP[y].n));
+  const offs=SP.filter(s=>legalSp(s)&&s.pa===i&&!passiveOn(s)).map(s=>s.i);
+  let h=a.b?'<p><span class="tag bad">Banned, also as a passive</span></p>':'';
+  h+=`<p>${esc(a.d)}</p><h3>Legal Pokémon with it as an ability (${l.length})</h3><div>${l.map(spLink).join('')||'<span class="note">None</span>'}</div>
+  <h3>Legal Pokémon with it as a passive (${p.length})</h3><div>${p.map(spLink).join('')||'<span class="note">None</span>'}</div>`;
+  if(offs.length)h+=`<h3>Passive switched off by the rules (${offs.length})</h3><div>${offs.map(spLink).join('')}</div>`;
+  openDlg(a.n,'',h)}
+
+// ---------- Team builder ----------
+const blankSlot=()=>({s:null,ab:0,item:'',nat:'',mv:[null,null,null,null],pick:false});
+let team={slots:Array.from({length:6},blankSlot)};
+function saveTeam(){try{localStorage.setItem('pr2v2team',JSON.stringify(team))}catch(e){}}
+function restore(d){if(d&&Array.isArray(d.slots)&&d.slots.length===6)team=d;else{try{const t=JSON.parse(localStorage.getItem('pr2v2team'));if(t&&t.slots&&t.slots.length===6)team=t}catch(e){}}}
+function slotHTML(k){const sl=team.slots[k];const s=sl.s!=null?SP[sl.s]:null;
+  let h=`<div class="slot${sl.pick?' picked':''}" data-slot="${k}"><h3><span>Slot ${k+1}${s?': '+esc(s.n):''}</span><label class="pickbox"><input type="checkbox" data-f="pick" ${sl.pick?'checked':''}> Pick</label></h3>
+  <label for="sp${k}">Pokémon</label><input id="sp${k}" list="dl-sp" data-f="s" value="${s?esc(s.n):''}" placeholder="Type a name" autocomplete="off">`;
+  if(s){h+=`<div style="margin-top:6px">${s.t.map(tyBadge).join('')}</div>`;
+    h+=`<label for="ab${k}">Ability</label><select id="ab${k}" data-f="ab">${s.ab.map((a,j)=>a<0?'':`<option value="${j}" ${sl.ab==j?'selected':''} ${abLegal(a)?'':'disabled'}>${esc(AB[a].n)}${j===2?' (hidden)':''}${abLegal(a)?'':' (banned)'}</option>`).join('')}</select>`;
+    if(s.pa>=0)h+=`<p class="note" style="margin:6px 0 0">Passive: <span class="${passiveOn(s)?'':'off'}">${esc(AB[s.pa].n)}${passiveOn(s)?'':' (switched off)'}</span></p>`;
+    const opts=movesOf(s).filter(([m])=>moveLegalFor(m,s)).map(([m])=>m).sort((a,b)=>MV[a].n.localeCompare(MV[b].n));
+    h+=`<label>Moves</label><div class="mv">${[0,1,2,3].map(j=>`<select data-f="mv" data-j="${j}" aria-label="Move ${j+1}"><option value="">Move ${j+1}</option>${opts.map(m=>`<option value="${m}" ${sl.mv[j]==m?'selected':''}>${esc(MV[m].n)}</option>`).join('')}</select>`).join('')}</div>`;
+    h+=`<label for="it${k}">Held items (separate with commas)</label><input id="it${k}" data-f="item" value="${esc(sl.item)}" placeholder="Leftovers, Choice Band">`;
+    h+=`<label for="na${k}">Nature</label><select id="na${k}" data-f="nat"><option value="">Nature</option>${NATURES.map(n=>`<option ${sl.nat===n[0]?'selected':''}>${n[0]}</option>`).join('')}</select>`;
+    h+=`<div class="toolbar" style="margin:10px 0 0"><button type="button" data-view="${sl.s}">Details</button><button type="button" data-clear="${k}">Remove</button></div>`}
+  return h+'</div>'}
+function renderTeam(){if(!D)return;$('slots').innerHTML=team.slots.map((_,k)=>slotHTML(k)).join('');$('t-partner').value=team.partner||'';renderChecks();renderPair()}
+const mf=m=>m===4?'×4':m===2?'×2':m===.5?'½':m===.25?'¼':m===0?'0':'';
+function covTable(cols){let h=`<thead><tr><th>Attack</th>${cols.map(c=>`<th>${esc(c.label)}</th>`).join('')}<th>Weak</th><th>Resist</th></tr></thead><tbody>`;
+  TY.forEach((t,ti)=>{const ms=cols.map(c=>defMult(t,SP[c.s].t));const w=ms.filter(m=>m>1).length,r=ms.filter(m=>m<1).length;
+    h+=`<tr><th>${tyBadge(ti)}</th>${ms.map(m=>`<td class="${m>1?'w':m<1?'r':''}">${mf(m)}</td>`).join('')}<td class="${w>=3?'w':''}">${w}</td><td>${r}</td></tr>`});return h+'</tbody>'}
+function fmtSteps(p){const n=team.slots.filter(x=>x.s!=null).length,k=team.slots.filter(x=>x.s!=null&&x.pick).length;
+  $('t-format').innerHTML=[[`Build your team of 6 (${n}/6)`,n===6],[`Pick your 3 for the game (${k}/3)`,k===3],[`Add your partner's 3 to see your 3+3 (${p}/3)`,p===3],['Play 3+3 vs 3+3',false]].map(([t,d])=>`<li class="${d?'done':''}">${esc(t)}</li>`).join('')}
+function renderPair(){const iss=[];const mine=team.slots.filter(x=>x.s!=null&&x.pick);
+  const txt=(team.partner||'').trim();if(!txt){$('pairissues').innerHTML='';$('cov2').innerHTML='';fmtSteps(0);return}
+  const {slots,miss}=parseTeam(txt);const filled=slots.filter(x=>x.s!=null);let theirs=filled.filter(x=>x.pick);
+  if(!theirs.length){theirs=filled.slice(0,3);if(theirs.length)iss.push(['ok',`No picks marked in your partner's team, so their first ${theirs.length} are used.`])}
+  if(theirs.length>3){theirs=theirs.slice(0,3);iss.push(['warn',"Your partner marked more than 3 picks; only the first 3 are used."])}
+  if(mine.length!==3)iss.push(['warn',`You have ${mine.length} of 3 picked.`]);if(theirs.length<3)iss.push(['warn',`Your partner has ${theirs.length} of 3 picked.`]);
+  if(miss.length)iss.push(['warn',`Not recognised in your partner's text: ${miss.join(', ')}`]);
+  theirs.forEach(sl=>{const s=SP[sl.s];if(s.ban)iss.push(['bad',`Partner's ${s.n}: ${s.ban}.`]);
+    itemList(sl.item).forEach(([n,q])=>{if(RULES.bannedItems.some(b=>norm(b)===norm(n)))iss.push(['bad',`Partner's ${s.n}: ${n} is a banned item.`]);if(q>1)iss.push(['bad',`Partner's ${s.n}: holds ${q} ${n}.`])});
+    sl.mv.forEach(m=>{if(m!=null&&!moveLegalFor(m,s))iss.push(['bad',`Partner's ${s.n}: ${MV[m].n} is banned.`])})});
+  const key=s=>s.d>=2000?s.d%1000:s.d;const myKeys=new Map(mine.map(x=>[key(SP[x.s]),SP[x.s].n]));
+  theirs.forEach(x=>{const k=key(SP[x.s]);if(myKeys.has(k))iss.push(['ok',`You and your partner both picked ${myKeys.get(k)===SP[x.s].n?SP[x.s].n:myKeys.get(k)+' / '+SP[x.s].n}, which is allowed.`])});
+  $('pairissues').innerHTML=iss.map(([c,t])=>`<li><span class="tag ${c}">${c==='bad'?'illegal':c==='warn'?'check':'note'}</span> ${esc(t)}</li>`).join('');
+  const cols=[...mine.map(x=>({s:x.s,label:'You: '+SP[x.s].n})),...theirs.map(x=>({s:x.s,label:'Partner: '+SP[x.s].n}))];
+  $('cov2').innerHTML=cols.length?covTable(cols):'';fmtSteps(theirs.length)}
+function renderChecks(){
+  const iss=[];const used=team.slots.filter(x=>x.s!=null);
+  if(used.length<6)iss.push(['warn',`${used.length} of 6 slots filled.`]);
+  const picks=team.slots.filter(x=>x.pick).length;
+  if(picks!==3)iss.push([picks>3?'bad':'warn',`${picks} of 3 picked for the game.`]);
+  const seen={},items={};
+  team.slots.forEach((sl,k)=>{if(sl.s==null)return;const s=SP[sl.s],tag=`Slot ${k+1} (${s.n})`;
+    if(s.ban)iss.push(['bad',`${tag}: ${s.ban}.`]);
+    const a=s.ab[sl.ab];if(a==null||a<0||!abLegal(a))iss.push(['bad',`${tag}: pick a legal ability.`]);
+    sl.mv.forEach(m=>{if(m!=null&&!moveLegalFor(m,s))iss.push(['bad',`${tag}: ${MV[m].n} is banned.`])});
+    if(sl.mv.filter(m=>m!=null).length<4)iss.push(['warn',`${tag}: fewer than 4 moves.`]);
+    const dupe=sl.mv.filter(m=>m!=null);if(new Set(dupe).size<dupe.length)iss.push(['bad',`${tag}: the same move is listed twice.`]);
+    const its=itemList(sl.item);its.forEach(([n,q])=>{if(RULES.bannedItems.some(b=>norm(b)===norm(n)))iss.push(['bad',`${tag}: ${n} is a banned item.`]);if(q>1)iss.push(['bad',`${tag}: holds ${q} ${n}, and one Pokémon can't hold two of the same item.`])});
+    const seenIt={};its.forEach(([n])=>{const key=norm(n);if(seenIt[key])iss.push(['bad',`${tag}: ${n} is listed twice, and one Pokémon can't hold two of the same item.`]);seenIt[key]=1});
+    if(RULES.speciesClause){const key=s.d>=2000?s.d%1000:s.d;if(seen[key]!=null)iss.push(['bad',`${tag}: same species as slot ${seen[key]+1}, and duplicate species are not allowed.`]);else seen[key]=k}
+    if(passiveOn(s)===false&&s.pa>=0)iss.push(['ok',`${tag}: passive ${AB[s.pa].n} is switched off under the rules.`]);
+  });
+  const bad=iss.filter(x=>x[0]==='bad').length;
+  $('issues').innerHTML=(bad?'':`<li><span class="tag ok">no bans broken</span></li>`)+iss.map(([c,t])=>`<li><span class="tag ${c}">${c==='bad'?'illegal':c==='warn'?'check':'note'}</span> ${esc(t)}</li>`).join('');
+  // type matchups
+  const mons=team.slots.filter(x=>x.s!=null);const showPick=team.slots.some(x=>x.pick);
+  $('covnote').textContent=mons.length?'Damage each attacking type does to each team member (×4, ×2, ½, ¼, 0). Bottom rows count weaknesses and resistances'+(showPick?' for the whole team and for the 3 picks.':' across the team.'):'Add Pokémon to see type matchups.';
+  if(!mons.length){$('cov').innerHTML='';return}
+  const f=m=>m===4?'×4':m===2?'×2':m===.5?'½':m===.25?'¼':m===0?'0':'';
+  let h=`<thead><tr><th>Attack</th>${mons.map(x=>`<th>${esc(SP[x.s].n)}</th>`).join('')}<th>Weak</th><th>Resist</th>${showPick?'<th>Picks weak</th>':''}</tr></thead><tbody>`;
+  TY.forEach((t,ti)=>{const ms=mons.map(x=>defMult(t,SP[x.s].t));const w=ms.filter(m=>m>1).length,r=ms.filter(m=>m<1).length;
+    const pw=mons.filter(x=>x.pick).filter(x=>defMult(t,SP[x.s].t)>1).length;
+    h+=`<tr><th>${tyBadge(ti)}</th>${ms.map(m=>`<td class="${m>1?'w':m<1?'r':''}">${f(m)}</td>`).join('')}<td class="${w>=3?'w':''}">${w}</td><td>${r}</td>${showPick?`<td class="${pw>=2?'w':''}">${pw}</td>`:''}</tr>`});
+  $('cov').innerHTML=h+'</tbody>'}
+function teamText(){return team.slots.filter(x=>x.s!=null).map(sl=>{const s=SP[sl.s];const a=s.ab[sl.ab];
+  const its=itemList(sl.item).map(([n,q])=>q>1?n+' x'+q:n).join(', ');let t=`${s.n}${its?' @ '+its:''}${sl.pick?'  (pick)':''}\nAbility: ${a>=0?AB[a].n:''}\n`;
+  if(s.pa>=0)t+=`Passive: ${AB[s.pa].n}${passiveOn(s)?'':' (off)'}\n`;if(sl.nat)t+=`${sl.nat} Nature\n`;
+  sl.mv.filter(m=>m!=null).forEach(m=>t+=`- ${MV[m].n}\n`);return t}).join('\n')}
+function parseTeam(txt){const blocks=txt.replace(/\r/g,'').split(/\n\s*\n/).map(b=>b.trim()).filter(Boolean).slice(0,6);let miss=[];
+  const slots=Array.from({length:6},blankSlot);
+  blocks.forEach((b,k)=>{const L=b.split('\n').map(x=>x.trim());const sl=slots[k];
+    let [first,item]=L[0].split(' @ ');const pick=/\(pick\)/i.test(L[0]);first=first.replace(/\(pick\)/i,'').replace(/\(([MF])\)\s*$/,'').trim();item=(item||'').replace(/\(pick\)/i,'').trim();
+    const nick=first.match(/\(([^)]+)\)\s*$/);let si=spByName.get(norm(nick?nick[1]:first));if(si==null)si=spByName.get(norm(first));
+    if(si==null){miss.push(first);return}sl.s=si;sl.item=item;sl.pick=pick;const s=SP[si];
+    L.slice(1).forEach(l=>{if(/^ability:/i.test(l)){const a=abByName.get(norm(l.slice(8)));const j=s.ab.indexOf(a);if(j>=0)sl.ab=j}
+      else if(/nature$/i.test(l)){const n=NATURES.find(x=>norm(x[0])===norm(l.replace(/nature$/i,'')));if(n)sl.nat=n[0]}
+      else if(l.startsWith('-')){const m=mvByName.get(norm(l.slice(1)));const j=sl.mv.indexOf(null);if(m!=null&&j>=0)sl.mv[j]=m;else if(m==null)miss.push(l.slice(1).trim())}});
+    if(!abLegal(s.ab[sl.ab])){const j=s.ab.findIndex(abLegal);sl.ab=j<0?0:j}});
+  return {slots,miss}}
+function importText(txt){const {slots,miss}=parseTeam(txt);
+  team={slots,partner:team.partner||''};saveTeam();renderTeam();$('t-msg').textContent=miss.length?`Loaded. Not recognised: ${miss.join(', ')}`:'Loaded.'}
+function addToTeam(i){const k=team.slots.findIndex(x=>x.s==null);if(k<0){$('t-msg').textContent='The team is full. Remove a Pokémon first.';dlg.close();go('team');return}
+  const s=SP[i];const sl=blankSlot();sl.s=i;const j=s.ab.findIndex(abLegal);sl.ab=j<0?0:j;team.slots[k]=sl;saveTeam();dlg.close();go('team');$('t-msg').textContent=`${s.n} added to slot ${k+1}.`}
+
+// ---------- Search ----------
+const STATW={hp:0,atk:1,attack:1,def:2,defense:2,defence:2,spa:3,spatk:3,'special attack':3,'sp atk':3,spd:4,spdef:4,'special defense':4,'special defence':4,'sp def':4,spe:5,speed:5};
+function localSearch(q){
+  const nq=' '+q.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')+' ';
+  const compact=norm(q);
+  // exact single name hits
+  if(spByName.has(compact)){showSp(spByName.get(compact));return}
+  if(mvByName.has(compact)){showMv(mvByName.get(compact));return}
+  if(abByName.has(compact)){showAb(abByName.get(compact));return}
+  const minSt={};
+  for(const [k,i] of Object.entries(STATW)){const re=new RegExp('\\b'+k+'\\s*(?:>=|>|over|above|of at least|at least|≥)?\\s*(\\d{2,3})\\+?','i');const m=nq.match(re);if(m)minSt[i]=+m[1]}
+  if(/\b(fast|speedy)\b/.test(nq)&&minSt[5]==null)minSt[5]=100;
+  // find names inside the query, longest first
+  let rest=compact;const found={t:[],a:[],m:[]};
+  const cands=[...AB.map((a,i)=>['a',i,norm(a.n)]),...MV.map((m,i)=>['m',i,norm(m.n)]),...TY.map((t,i)=>['t',i,norm(t)])].filter(c=>c[2].length>=4||c[0]==='t').sort((a,b)=>b[2].length-a[2].length||(a[0]==='t'?-1:b[0]==='t'?1:0));
+  for(const [k,i,n] of cands){if(rest.includes(n)){found[k].push(i);rest=rest.replace(n,'|')}}
+  if(!found.t.length&&!found.a.length&&!found.m.length&&!Object.keys(minSt).length){$('pf-name').value=q;window._minSt={};go('pokemon');renderP(true);showAns(`No ability, move or type names found in "${q}", so I filtered Pokémon by name.`);return}
+  if(found.m.length&&!found.t.length&&!found.a.length&&found.m.length===1&&!Object.keys(minSt).length&&/\b(move|moves|what does|info)\b/.test(nq)){showMv(found.m[0]);return}
+  clearP(false);
+  $('pf-t1').value=found.t[0]??'';$('pf-t2').value=found.t[1]??'';
+  $('pf-ab').value=found.a.length?AB[found.a[0]].n:'';$('pf-mv').value=found.m.map(i=>MV[i].n).join(', ');
+  window._minSt=minSt;go('pokemon');renderP(true);
+  const parts=[];if(found.t.length)parts.push('type '+found.t.map(typeName).join(' + '));if(found.a.length)parts.push('ability '+AB[found.a[0]].n);if(found.m.length)parts.push('learns '+found.m.map(i=>MV[i].n).join(', '));
+  Object.entries(minSt).forEach(([k,v])=>parts.push(SN[k]+' ≥ '+v));
+  showAns(`Showing legal Pokémon with ${parts.join(', ')}. Adjust the filters below to refine.`+(found.a.length>1?` (Only the first ability, ${AB[found.a[0]].n}, is used.)`:''))}
+function showAns(text,chips){const el=$('ans');el.classList.remove('hide');el.textContent=text;
+  if(chips&&chips.length){const c=document.createElement('div');c.className='chips';c.innerHTML=chips.join('');el.appendChild(c)}}
+function clearP(render=true){['pf-name','pf-ab','pf-mv'].forEach(i=>$(i).value='');$('pf-t1').value='';$('pf-t2').value='';$('pf-sort').value='d';window._minSt={};if(render)renderP(true)}
+
+// ---------- AI search (uses the viewer's own Claude, when available) ----------
+let sample=null,aiCtl=null;
+window.claude?.use?.('sample').then(s=>{sample=s;$('qai').classList.toggle('hide',!s)}).catch(()=>{});
+const spBrief=s=>({name:s.n,types:s.t.filter(t=>t>=0).map(typeName),abilities:s.ab.filter(a=>a>=0).map(a=>AB[a].n+(AB[a].b?' (banned)':'')),passive:s.pa>=0?AB[s.pa].n+(passiveOn(s)?'':' (switched off)'):null,stats:Object.fromEntries(SN.map((k,j)=>[k,s.st[j]])),bst:bst(s)});
+const TOOLS=[
+ {name:'find_pokemon',description:'Search tournament-legal Pokémon. All filters optional and combined with AND. Returns up to limit results sorted by sort_by.',
+  inputSchema:{type:'object',properties:{types:{type:'array',items:{type:'string'},description:'Pokémon must have all these types'},ability:{type:'string',description:'Has this ability in any slot, or as an active passive'},moves:{type:'array',items:{type:'string'},description:'Must legally learn all these moves'},min_stats:{type:'object',description:'Keys HP, Atk, Def, SpA, SpD, Spe; minimum values'},max_stats:{type:'object',description:'Keys HP, Atk, Def, SpA, SpD, Spe; maximum values'},exclude_forms:{type:'boolean',description:'Leave out Megas, Gigantamax and other alternate forms'},sort_by:{type:'string',description:'BST, HP, Atk, Def, SpA, SpD or Spe (descending)'},limit:{type:'number'}}},
+  execute(inp){let l=SP.filter(legalSp);const ty=(inp.types||[]).map(t=>TY.findIndex(x=>norm(x)===norm(t)));if(ty.includes(-1))throw new Error('Unknown type');
+   l=l.filter(s=>ty.every(t=>s.t.includes(t)));if(inp.exclude_forms)l=l.filter(s=>!isForm(s));
+   if(inp.ability){const a=abByName.get(norm(inp.ability));if(a==null)throw new Error('Unknown ability '+inp.ability);l=l.filter(s=>s.ab.includes(a)||(s.pa===a&&passiveOn(s)))}
+   if(inp.moves&&inp.moves.length){const ms=inp.moves.map(m=>{const x=mvByName.get(norm(m));if(x==null)throw new Error('Unknown move '+m);return x});l=l.filter(s=>{const own=new Map(movesOf(s));return ms.every(m=>own.has(m)&&moveLegalFor(m,s))})}
+   const sk=k=>SN.findIndex(x=>norm(x)===norm(k));for(const [k,v] of Object.entries(inp.min_stats||{})){const j=sk(k);if(j>=0)l=l.filter(s=>s.st[j]>=v)}for(const [k,v] of Object.entries(inp.max_stats||{})){const j=sk(k);if(j>=0)l=l.filter(s=>s.st[j]<=v)}
+   const sb=inp.sort_by?sk(inp.sort_by):-1;l.sort((a,b)=>sb>=0?b.st[sb]-a.st[sb]:bst(b)-bst(a));
+   return {total:l.length,results:l.slice(0,Math.min(inp.limit||25,60)).map(spBrief)}}},
+ {name:'pokemon_details',description:'Full tournament info for one Pokémon: abilities with effects, passive status, and every legal move with type, category, power and accuracy.',
+  inputSchema:{type:'object',properties:{name:{type:'string'}},required:['name']},
+  execute({name}){const i=spByName.get(norm(name));if(i==null)throw new Error('Unknown Pokémon '+name);const s=SP[i];
+   return {...spBrief(s),banned:s.ban||false,ability_effects:Object.fromEntries([...s.ab,s.pa].filter(a=>a>=0).map(a=>[AB[a].n,AB[a].d])),legal_moves:s.ban?[]:movesOf(s).filter(([m])=>moveLegalFor(m,s)).map(([m])=>{const x=MV[m];return `${x.n} (${typeName(x.t)}, ${CAT[x.c]}, ${num(x.p)} pow, ${num(x.a)} acc${x.pr?', priority '+x.pr:''})`})}}},
+ {name:'find_moves',description:'Search moves. text matches the name, description and effect tags. Returns legal learner counts.',
+  inputSchema:{type:'object',properties:{text:{type:'string'},type:{type:'string'},category:{type:'string',description:'Physical, Special or Status'},spread_only:{type:'boolean'},priority_only:{type:'boolean'},limit:{type:'number'}}},
+  execute(inp){const tq=(inp.text||'').toLowerCase();let l=MV.map((m,i)=>i).filter(i=>MV[i].b!=='all');
+   if(tq)l=l.filter(i=>(MV[i].n+' '+MV[i].d+' '+MV[i].fx.join(' ')).toLowerCase().includes(tq));if(inp.type)l=l.filter(i=>norm(typeName(MV[i].t))===norm(inp.type));
+   if(inp.category)l=l.filter(i=>norm(CAT[MV[i].c])===norm(inp.category));if(inp.spread_only)l=l.filter(i=>MV[i].tg.includes(1)||MV[i].tg.includes(2));if(inp.priority_only)l=l.filter(i=>MV[i].pr>0);
+   return {total:l.length,results:l.slice(0,Math.min(inp.limit||30,60)).map(i=>{const x=MV[i];return {name:x.n,type:typeName(x.t),category:CAT[x.c],power:num(x.p),accuracy:num(x.a),pp:x.pp,priority:x.pr,effect:x.d,tags:x.fx,legal_learners:learners[i].length,note:x.b||undefined}})}}},
+ {name:'find_abilities',description:'Search abilities by name or effect text, with counts of legal Pokémon that have each.',
+  inputSchema:{type:'object',properties:{text:{type:'string'},limit:{type:'number'}},required:['text']},
+  execute({text,limit}){const tq=text.toLowerCase();return AB.map((a,i)=>i).filter(i=>(AB[i].n+' '+AB[i].d).toLowerCase().includes(tq)).slice(0,Math.min(limit||25,60)).map(i=>({name:AB[i].n,effect:AB[i].d,banned:!!AB[i].b,as_ability:holders[i].length,as_active_passive:passHolders[i].length}))}}
+];
+async function aiSearch(q){if(!sample||!q)return;aiCtl?.abort();aiCtl=new AbortController();
+  const el=$('ans');el.classList.remove('hide');el.textContent='Thinking…';$('qai').disabled=true;
+  const prompt=`You help players of a PokéRogue 2v2 multi battle tournament (four players in two pairs, each player controls one Pokémon on the field; each player brings 6 and picks 3, so a match is 3+3 vs 3+3). Answer using the tools, which only return tournament-legal data from the PokéRogue game files. Banned: Restricted Legendaries, Mythicals and a few others; abilities Moody and Simple; items ${RULES.bannedItems.join(', ')}; moves Assist, After You, Ally Switch, Bitter Blade (except Ceruledge), Dark Void, Double Team, Minimize, Sketch (except Smeargle), OHKO moves. Some Pokémon have their passive switched off; the tools show this. Each Pokémon in PokéRogue has its normal abilities plus a passive ability. Think about doubles play (spread moves, support, partner synergy) when relevant. Never invent data the tools didn't return. Keep the answer short and plain, under 150 words, no markdown headings or tables. Do not use em dashes. On the very last line write SHOW: followed by a JSON array of up to 12 exact Pokémon, move or ability names you mention, for example SHOW: ["Incineroar","Fake Out"].\n\nQuestion: ${q}`;
+  try{const r=await sample(prompt,{tools:TOOLS,modelTier:'default',signal:aiCtl.signal,cache:false,onText:({text})=>{el.textContent=text.replace(/\n?SHOW:.*$/s,'')}});
+    let text=r.text||'';let names=[];const m=text.match(/SHOW:\s*(\[.*\])\s*$/s);if(m){try{names=JSON.parse(m[1])}catch(e){}text=text.slice(0,m.index).trim()}
+    const chips=names.map(n=>{const k=norm(n);if(spByName.has(k))return`<button type="button" class="chip" data-s="${spByName.get(k)}">${esc(n)}</button>`;if(mvByName.has(k))return`<button type="button" class="chip" data-m="${mvByName.get(k)}">${esc(n)}</button>`;if(abByName.has(k))return`<button type="button" class="chip" data-a="${abByName.get(k)}">${esc(n)}</button>`;return''}).filter(Boolean);
+    showAns(text||'No answer came back.',chips)}
+  catch(e){if(e?.name==='AbortError')return;if(e?.code==='not_granted'){$('qai').classList.add('hide');showAns('AI search needs your permission or a Claude sign-in. The regular Search button still works.')}
+    else if(e?.code==='rate_limited')showAns('AI search is busy right now. Try again in a minute, or use the regular Search button.');else showAns('AI search did not work this time. The regular Search button still works.')}
+  finally{$('qai').disabled=false}}
+
+// ---------- Events ----------
+function bind(){
+  addEventListener('hashchange',route);
+  $('askf').addEventListener('submit',e=>{e.preventDefault();const q=$('q').value.trim();if(q)localSearch(q)});
+  $('qai').addEventListener('click',()=>aiSearch($('q').value.trim()));
+  ['pf-name','pf-ab','pf-mv'].forEach(i=>$(i).addEventListener('input',()=>renderP(true)));
+  ['pf-t1','pf-t2','pf-sort','pf-legal','pf-forms'].forEach(i=>$(i).addEventListener('change',()=>renderP(true)));
+  $('pf-clear').onclick=()=>{clearP();$('ans').classList.add('hide')};
+  $('pmore').onclick=()=>{pLimit+=100;renderP()};$('mmore').onclick=()=>{mLimit+=100;renderM()};$('amore').onclick=()=>{aLimit+=100;renderA()};
+  $('mf-name').addEventListener('input',()=>renderM(true));['mf-type','mf-cat','mf-spread','mf-pri','mf-legal','mf-sort'].forEach(i=>$(i).addEventListener('change',()=>renderM(true)));
+  $('af-name').addEventListener('input',()=>renderA(true));$('af-legal').addEventListener('change',()=>renderA(true));
+  document.addEventListener('click',e=>{const t=e.target.closest('[data-s],[data-m],[data-a],[data-add],[data-view],[data-clear]');if(!t||t.closest('.slot select,.slot input'))return;
+    if(t.dataset.add!=null)return addToTeam(+t.dataset.add);if(t.dataset.view!=null)return showSp(+t.dataset.view);
+    if(t.dataset.clear!=null){team.slots[+t.dataset.clear]=blankSlot();saveTeam();renderTeam();return}
+    if(t.tagName==='TR'&&t.closest('#dmt'))return showMv(+t.dataset.m);
+    if(t.dataset.s!=null)showSp(+t.dataset.s);else if(t.dataset.m!=null)showMv(+t.dataset.m);else if(t.dataset.a!=null)showAb(+t.dataset.a)});
+  document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='TR'&&e.target.closest('tbody')){e.target.click()}});
+  $('dlg-x').onclick=()=>dlg.close();dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+  $('slots').addEventListener('change',e=>{const el=e.target,box=el.closest('.slot');if(!box)return;const k=+box.dataset.slot,sl=team.slots[k],f=el.dataset.f;
+    if(f==='s'){const i=spByName.get(norm(el.value));if(i==null){if(!el.value.trim()){team.slots[k]=blankSlot();saveTeam();renderTeam()}else $('t-msg').textContent=`"${el.value}" isn't a Pokémon in the list.`;return}
+      const s=SP[i];const n=blankSlot();n.s=i;n.pick=sl.pick;n.item=sl.item;n.nat=sl.nat;const j=s.ab.findIndex(abLegal);n.ab=j<0?0:j;team.slots[k]=n;saveTeam();renderTeam();
+      if(s.ban)$('t-msg').textContent=`${s.n} is banned (${s.ban}).`;return}
+    if(f==='ab')sl.ab=+el.value;if(f==='mv')sl.mv[+el.dataset.j]=el.value===''?null:+el.value;if(f==='nat')sl.nat=el.value;if(f==='item')sl.item=el.value;
+    if(f==='pick'){if(el.checked&&team.slots.filter(x=>x.pick).length>=3){el.checked=false;$('t-msg').textContent='You can pick 3 for a game. Untick one first.';return}sl.pick=el.checked;box.classList.toggle('picked',el.checked)}
+    saveTeam();renderChecks();renderPair()});
+  $('slots').addEventListener('input',e=>{if(e.target.dataset.f==='item'){const k=+e.target.closest('.slot').dataset.slot;team.slots[k].item=e.target.value;saveTeam();renderChecks()}});
+  $('t-copy').onclick=async()=>{const t=teamText();if(!t){$('t-msg').textContent='The team is empty.';return}try{await navigator.clipboard.writeText(t);$('t-msg').textContent='Team copied.'}catch(e){$('t-importbox').classList.remove('hide');$('t-text').value=t;$('t-text').select();$('t-msg').textContent="Copying was blocked, so the text is in the box below to copy by hand."}};
+  $('t-pair').onclick=()=>{team.partner=$('t-partner').value;saveTeam();renderPair()};
+  $('t-pairclear').onclick=()=>{team.partner='';$('t-partner').value='';saveTeam();renderPair()};
+  $('t-partner').addEventListener('change',()=>{team.partner=$('t-partner').value;saveTeam();renderPair()});
+  $('t-import').onclick=()=>{$('t-importbox').classList.remove('hide');$('t-text').value='';$('t-text').focus()};
+  $('t-cancel').onclick=()=>$('t-importbox').classList.add('hide');
+  $('t-load').onclick=()=>{importText($('t-text').value);$('t-importbox').classList.add('hide')};
+  $('t-clear').onclick=()=>{if($('t-clear').dataset.sure){team={slots:Array.from({length:6},blankSlot),partner:team.partner||''};saveTeam();renderTeam();$('t-clear').textContent='Clear team';delete $('t-clear').dataset.sure;$('t-msg').textContent='Team cleared.'}else{$('t-clear').dataset.sure=1;$('t-clear').textContent='Tap again to clear';setTimeout(()=>{$('t-clear').textContent='Clear team';delete $('t-clear').dataset.sure},4000)}};
+}
+
+// ---------- Keep the team across page updates ----------
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>team);
+const start=d=>{restore(d&&d.slots?d:null);load().catch(e=>{$('loading').textContent='The dex data could not load. Try reloading the page.'})};
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>
