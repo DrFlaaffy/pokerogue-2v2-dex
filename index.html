@@ -69,6 +69,7 @@ dialog::backdrop{background:rgba(30,35,45,.35)}
 .slot h3{font-size:18px;display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
 .slot label{display:block;font-size:13px;color:var(--mute);margin-top:8px}
 .slot input,.slot select{width:100%}
+.evs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-top:4px}.evs label{margin:0;font-size:12px;text-align:center}.evs input{padding:6px 2px;text-align:center}.fixed{margin:4px 0 0;font-size:15px}
 .mv{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:4px}
 .pickbox{display:flex;align-items:center;gap:6px;font-size:14px;font-family:Inter,sans-serif;font-weight:500}
 .pickbox input{width:20px;height:20px;min-height:auto}
@@ -184,11 +185,18 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font
 <li>All Restricted Legendaries and Mythicals (<a href="https://www.serebii.net/pokemon/specialpokemon.shtml">Serebii's list</a>), Mega Latias, Mega Latios, Mega Heatran, Enamorus-Incarnate, Chien-Pao, Chi-Yu, Ogerpon, Flutter Mane</li>
 <li>Gigantamax: Gengar, Lapras, Garbodor, Melmetal, Cinderace, Inteleon, Hatterene, Alcremie, Urshifu (both)</li>
 <li>OT: Starmobiles, Lilligant-Hisui, Raichu-Mega-Y, Pinsir-Mega, Staraptor-Mega</li>
+<li>Urshifu (both styles)</li>
 </ul>
 <h3>Banned abilities (also banned as passives)</h3>
 <ul><li>Moody, Simple</li></ul>
 <h3>Banned items</h3>
-<ul><li id="r-items"></li></ul>
+<ul><li id="r-items"></li><li>Partner Pikachu can't hold Light Ball</li></ul>
+<h3>Megas and G-Max</h3>
+<ul><li>One Mega or G-Max per player's team of 6. G-Max counts as a Mega.</li><li>A Mega holds its own Mega Stone and nothing else, and a G-Max form holds Max Mushrooms and nothing else.</li><li>Mega Evolution and G-Max are activated in battle, not from the start.</li></ul>
+<h3>Clauses</h3>
+<ul><li>Team Preview, HP Percentage Mod, Endless Battle Clause, Cancel Mod, Nickname Clause, Gravity Sleep Clause, OHKO Clause, Evasion Moves Clause, Sleep Clause Mod (no two opposing Pokémon asleep at once), Item Clause, Evasion Items Clause, Species Clause, Terastal Clause (no Terastallization)</li><li>EVs are used.</li></ul>
+<h3>Ability, passive and move changes</h3>
+<ul><li>Passives: Volbeat Tinted Lens, Illumise Lingering Aroma, Pachirisu Cheek Pouch, Spidops Prankster, Gholdengo Super Luck, Eevee and Partner Eevee Fluffy, Liepard Stakeout, Ribombee Aroma Veil, Mega Alakazam Magic Guard, Mega Delphox Magic Guard, Mega Eelektross Electromorphosis, G-Max Kingler Anger Shell, G-Max Butterfree Delta Stream</li><li>G-Max Machamp: ability No Guard, passive Iron Fist. G-Max Snorlax: ability Thick Fat, passive Comatose.</li><li>Rillaboom learns Fake Out. Regigigas can have Normalize, the Slaking line Stall, Golisopod Anticipation and Archeops Emergency Exit (all already in PokéRogue's data).</li></ul>
 <h3>Banned moves</h3>
 <ul><li>Assist, After You, Ally Switch, Bitter Blade (except Ceruledge), Dark Void, Double Team, Minimize, Sketch (except Smeargle), Fissure, Guillotine, Horn Drill, Sheer Cold</li></ul>
 <h3>Passive bans (allowed, with the passive switched off)</h3>
@@ -231,11 +239,15 @@ const moveLegalFor=(mi,s)=>{const b=MV[mi].b;if(!b)return true;if(b==='all')retu
 const abLegal=a=>a>=0&&!AB[a].b;
 const passiveOn=s=>s.pa>=0&&!s.poff&&!AB[s.pa].b;
 const isForm=s=>s.fx>0;
-const srcLabel=v=>{if(Array.isArray(v))return'';if(v===-1)return'Memory';if(v===0)return'Evolution';if(v<=200)return'Lv '+v;
+const srcLabel=v=>{if(Array.isArray(v))return'';if(v===212)return'Tournament rules';if(v===-1)return'Memory';if(v===0)return'Evolution';if(v<=200)return'Lv '+v;
   return({201:'Egg / TM',202:'Egg / TM',203:'Egg / TM',204:'Egg move',205:'Rare egg / TM',206:'Rare egg / TM',207:'Rare egg / TM',208:'Rare egg move',209:'TM (common)',210:'TM (great)',211:'TM (ultra)'})[v]||String(v)};
 const srcOrder=v=>v===-1?-1:v<=200?v:v<209?300+v:400+v;
 const movesOf=s=>{const out=[];const m=s.m||[];for(let i=0;i<m.length;i+=2)if(!Array.isArray(m[i+1]))out.push([m[i],m[i+1]]);return out};
 const bst=s=>s.st.reduce((a,b)=>a+b,0);
+const isMega=s=>s.fx===1||s.fx===2,isGmax=s=>s.fx===3;
+const fixedItem=s=>isMega(s)?'its Mega Stone':isGmax(s)?'Max Mushrooms':'';
+const evsOf=sl=>Array.isArray(sl.ev)&&sl.ev.length===6?sl.ev:[0,0,0,0,0,0];
+const evText=sl=>evsOf(sl).map((v,j)=>v?v+' '+SN[j]:'').filter(Boolean).join(' / ');
 const itemList=str=>String(str||'').split(',').map(x=>x.trim()).filter(Boolean).map(x=>{const m=x.match(/^(.*?)\s*(?:[x×*]\s*(\d+)|\((\d+)\))$/i);return m?[m[1].trim(),+(m[2]||m[3])]:[x,1]});
 const abText=s=>s.ab.map((a,i)=>a<0?'':`${AB[a].b?'<span class="ban">':''}${esc(AB[a].n)}${AB[a].b?'</span>':''}${i===2?' <span class="note">(H)</span>':''}`).filter(Boolean).join(', ');
 const paText=s=>{if(s.pa<0)return'';const n=esc(AB[s.pa].n);if(AB[s.pa].b)return`<span class="ban">${n}</span> <span class="tag bad">banned</span>`;if(s.poff)return`<span class="off">${n}</span> <span class="tag warn">off</span>`;return n};
@@ -341,6 +353,8 @@ function showSp(i){const s=SP[i];
     <div class="scroll"><table class="stack" id="dmt"><thead><tr><th>Move</th><th>How</th><th>Type</th><th>Cat.</th><th>Pow</th><th>Acc</th><th>Effect</th></tr></thead><tbody>${ok.map(([m,v])=>`<tr data-m="${m}" data-k="${esc(norm(MV[m].n+typeName(MV[m].t)+CAT[MV[m].c]))}"><td><b>${esc(MV[m].n)}</b></td><td>${srcLabel(v)}</td><td>${tyBadge(MV[m].t)}</td><td>${CAT[MV[m].c]}</td><td class="n">${num(MV[m].p)}</td><td class="n">${num(MV[m].a)}</td><td>${esc(MV[m].d)}</td></tr>`).join('')}</tbody></table></div>`;
     if(bad.length)h+=`<p class="note">Banned moves it could otherwise learn: ${bad.map(([m])=>`<span class="ban">${esc(MV[m].n)}</span>`).join(', ')}</p>`;
     h+=`<div class="toolbar"><button type="button" class="pri" data-add="${i}">Add to team</button></div>`}
+  if(s.ovr)h=`<p class="note">This Pokémon's ability or passive was changed by the tournament rules.</p>`+h;
+  if(isMega(s)||isGmax(s))h=`<p class="note">${isMega(s)?'Mega':'G-Max'}: holds ${fixedItem(s)}, is activated in battle, and counts as the team's one Mega or G-Max.</p>`+h;
   openDlg(s.n,s.t.map(tyBadge).join(''),h);
   const f=$('dmf');if(f)f.oninput=()=>{const q=norm(f.value);for(const r of $('dmt').tBodies[0].rows)r.classList.toggle('hide',!!q&&!r.dataset.k.includes(q))}}
 function showMv(i){const m=MV[i];const l=learners[i].slice().sort((a,b)=>SP[a].n.localeCompare(SP[b].n));
@@ -358,7 +372,7 @@ function showAb(i){const a=AB[i];const l=holders[i].slice().sort((x,y)=>SP[x].n.
   openDlg(a.n,'',h)}
 
 // ---------- Team builder ----------
-const blankSlot=()=>({s:null,ab:0,item:'',nat:'',mv:[null,null,null,null],pick:false});
+const blankSlot=()=>({s:null,ab:0,item:'',nat:'',mv:[null,null,null,null],ev:[0,0,0,0,0,0],pick:false});
 let team={slots:Array.from({length:6},blankSlot)};
 function saveTeam(){try{localStorage.setItem('pr2v2team',JSON.stringify(team))}catch(e){}}
 function restore(d){if(d&&Array.isArray(d.slots)&&d.slots.length===6)team=d;else{try{const t=JSON.parse(localStorage.getItem('pr2v2team'));if(t&&t.slots&&t.slots.length===6)team=t}catch(e){}}}
@@ -370,8 +384,9 @@ function slotHTML(k){const sl=team.slots[k];const s=sl.s!=null?SP[sl.s]:null;
     if(s.pa>=0)h+=`<p class="note" style="margin:6px 0 0">Passive: <span class="${passiveOn(s)?'':'off'}">${esc(AB[s.pa].n)}${passiveOn(s)?'':' (switched off)'}</span></p>`;
     const opts=movesOf(s).filter(([m])=>moveLegalFor(m,s)).map(([m])=>m).sort((a,b)=>MV[a].n.localeCompare(MV[b].n));
     h+=`<label>Moves</label><div class="mv">${[0,1,2,3].map(j=>`<select data-f="mv" data-j="${j}" aria-label="Move ${j+1}"><option value="">Move ${j+1}</option>${opts.map(m=>`<option value="${m}" ${sl.mv[j]==m?'selected':''}>${esc(MV[m].n)}</option>`).join('')}</select>`).join('')}</div>`;
-    h+=`<label for="it${k}">Held items (separate with commas)</label><input id="it${k}" data-f="item" value="${esc(sl.item)}" placeholder="Leftovers, Choice Band">`;
+    h+=fixedItem(s)?`<label>Held item</label><p class="fixed">Holds ${fixedItem(s)}, set by the rules</p>`:`<label for="it${k}">Held items (separate with commas)</label><input id="it${k}" data-f="item" value="${esc(sl.item)}" placeholder="Leftovers, Choice Band">`;
     h+=`<label for="na${k}">Nature</label><select id="na${k}" data-f="nat"><option value="">Nature</option>${NATURES.map(n=>`<option ${sl.nat===n[0]?'selected':''}>${n[0]}</option>`).join('')}</select>`;
+    {const ev=evsOf(sl),tot=ev.reduce((x,y)=>x+y,0);h+=`<label>EVs (${tot} of 510 used)</label><div class="evs">${SN.map((n,q)=>`<div><label for="ev${k}${q}">${n}</label><input id="ev${k}${q}" type="number" inputmode="numeric" min="0" max="252" step="4" data-f="ev" data-j="${q}" value="${ev[q]}"></div>`).join('')}</div>`}
     h+=`<div class="toolbar" style="margin:10px 0 0"><button type="button" data-view="${sl.s}">Details</button><button type="button" data-clear="${k}">Remove</button></div>`}
   return h+'</div>'}
 function renderTeam(){if(!D)return;$('slots').innerHTML=team.slots.map((_,k)=>slotHTML(k)).join('');$('t-partner').value=team.partner||'';renderChecks();renderPair()}
@@ -410,9 +425,14 @@ function renderChecks(){
     const dupe=sl.mv.filter(m=>m!=null);if(new Set(dupe).size<dupe.length)iss.push(['bad',`${tag}: the same move is listed twice.`]);
     const its=itemList(sl.item);its.forEach(([n,q])=>{if(RULES.bannedItems.some(b=>norm(b)===norm(n)))iss.push(['bad',`${tag}: ${n} is a banned item.`]);if(q>1)iss.push(['bad',`${tag}: holds ${q} ${n}, and one Pokémon can't hold two of the same item.`])});
     const seenIt={};its.forEach(([n])=>{const key=norm(n);if(seenIt[key])iss.push(['bad',`${tag}: ${n} is listed twice, and one Pokémon can't hold two of the same item.`]);seenIt[key]=1});
+    if(fixedItem(s)&&sl.item.trim())iss.push(['bad',`${tag}: can only hold ${fixedItem(s)}. Clear its item.`]);
+    if(/^partner pikachu$/i.test(s.n)&&itemList(sl.item).some(([n])=>norm(n)==='lightball'))iss.push(['bad',`${tag}: Partner Pikachu can't hold Light Ball.`]);
+    {const ev=evsOf(sl),tot=ev.reduce((x,y)=>x+y,0);if(ev.some(v=>v>252))iss.push(['bad',`${tag}: a stat has more than 252 EVs.`]);if(tot>510)iss.push(['bad',`${tag}: ${tot} EVs, over the 510 limit.`]);if(!tot)iss.push(['warn',`${tag}: no EVs set yet.`])}
     if(RULES.speciesClause){const key=s.d>=2000?s.d%1000:s.d;if(seen[key]!=null)iss.push(['bad',`${tag}: same species as slot ${seen[key]+1}, and duplicate species are not allowed.`]);else seen[key]=k}
     if(passiveOn(s)===false&&s.pa>=0)iss.push(['ok',`${tag}: passive ${AB[s.pa].n} is switched off under the rules.`]);
   });
+  {const mg=team.slots.filter(x=>x.s!=null&&(isMega(SP[x.s])||isGmax(SP[x.s])));if(mg.length>1)iss.push(['bad',`${mg.length} Megas or G-Max forms on the team (${mg.map(x=>SP[x.s].n).join(', ')}), but only one is allowed per player.`])}
+  {const used=team.slots.filter(x=>x.s!=null);const grav=used.some(x=>/gigantamax orbeetle/i.test(SP[x.s].n)||x.mv.some(m=>m!=null&&MV[m].n==='Gravity'));const sleepers=[];used.forEach(x=>x.mv.forEach(m=>{if(m!=null&&MV[m].c===2&&MV[m].a>0&&MV[m].a<100&&MV[m].fx.some(f=>/Applies Sleep/.test(f)))sleepers.push(MV[m].n)}));if(grav&&sleepers.length)iss.push(['bad',`Gravity Sleep Clause: the team has Gravity and ${[...new Set(sleepers)].join(', ')}, which isn't allowed.`])}
   const bad=iss.filter(x=>x[0]==='bad').length;
   $('issues').innerHTML=(bad?'':`<li><span class="tag ok">no bans broken</span></li>`)+iss.map(([c,t])=>`<li><span class="tag ${c}">${c==='bad'?'illegal':c==='warn'?'check':'note'}</span> ${esc(t)}</li>`).join('');
   // type matchups
@@ -426,8 +446,8 @@ function renderChecks(){
     h+=`<tr><th>${tyBadge(ti)}</th>${ms.map(m=>`<td class="${m>1?'w':m<1?'r':''}">${f(m)}</td>`).join('')}<td class="${w>=3?'w':''}">${w}</td><td>${r}</td>${showPick?`<td class="${pw>=2?'w':''}">${pw}</td>`:''}</tr>`});
   $('cov').innerHTML=h+'</tbody>'}
 function teamText(){return team.slots.filter(x=>x.s!=null).map(sl=>{const s=SP[sl.s];const a=s.ab[sl.ab];
-  const its=itemList(sl.item).map(([n,q])=>q>1?n+' x'+q:n).join(', ');let t=`${s.n}${its?' @ '+its:''}${sl.pick?'  (pick)':''}\nAbility: ${a>=0?AB[a].n:''}\n`;
-  if(s.pa>=0)t+=`Passive: ${AB[s.pa].n}${passiveOn(s)?'':' (off)'}\n`;if(sl.nat)t+=`${sl.nat} Nature\n`;
+  const its=fixedItem(s)?'':itemList(sl.item).map(([n,q])=>q>1?n+' x'+q:n).join(', ');let t=`${s.n}${its?' @ '+its:''}${sl.pick?'  (pick)':''}\nAbility: ${a>=0?AB[a].n:''}\n`;
+  if(s.pa>=0)t+=`Passive: ${AB[s.pa].n}${passiveOn(s)?'':' (off)'}\n`;if(evText(sl))t+=`EVs: ${evText(sl)}\n`;if(sl.nat)t+=`${sl.nat} Nature\n`;
   sl.mv.filter(m=>m!=null).forEach(m=>t+=`- ${MV[m].n}\n`);return t}).join('\n')}
 function parseTeam(txt){const blocks=txt.replace(/\r/g,'').split(/\n\s*\n/).map(b=>b.trim()).filter(Boolean).slice(0,6);let miss=[];
   const slots=Array.from({length:6},blankSlot);
@@ -436,8 +456,10 @@ function parseTeam(txt){const blocks=txt.replace(/\r/g,'').split(/\n\s*\n/).map(
     const nick=first.match(/\(([^)]+)\)\s*$/);let si=spByName.get(norm(nick?nick[1]:first));if(si==null)si=spByName.get(norm(first));
     if(si==null){miss.push(first);return}sl.s=si;sl.item=item;sl.pick=pick;const s=SP[si];
     L.slice(1).forEach(l=>{if(/^ability:/i.test(l)){const a=abByName.get(norm(l.slice(8)));const j=s.ab.indexOf(a);if(j>=0)sl.ab=j}
+      else if(/^evs:/i.test(l)){l.slice(4).split('/').forEach(p=>{const m=p.trim().match(/^(\d+)\s+(\S+)/);if(m){const q=SN.findIndex(x=>norm(x)===norm(m[2]));if(q>=0)sl.ev[q]=Math.min(252,+m[1])}})}
       else if(/nature$/i.test(l)){const n=NATURES.find(x=>norm(x[0])===norm(l.replace(/nature$/i,'')));if(n)sl.nat=n[0]}
       else if(l.startsWith('-')){const m=mvByName.get(norm(l.slice(1)));const j=sl.mv.indexOf(null);if(m!=null&&j>=0)sl.mv[j]=m;else if(m==null)miss.push(l.slice(1).trim())}});
+    if(fixedItem(s))sl.item='';
     if(!abLegal(s.ab[sl.ab])){const j=s.ab.findIndex(abLegal);sl.ab=j<0?0:j}});
   return {slots,miss}}
 function importText(txt){const {slots,miss}=parseTeam(txt);
@@ -504,7 +526,7 @@ const TOOLS=[
 ];
 async function aiSearch(q){if(!sample||!q)return;aiCtl?.abort();aiCtl=new AbortController();
   const el=$('ans');el.classList.remove('hide');el.textContent='Thinking…';$('qai').disabled=true;
-  const prompt=`You help players of a PokéRogue 2v2 multi battle tournament (four players in two pairs, each player controls one Pokémon on the field; each player brings 6 and picks 3, so a match is 3+3 vs 3+3). Answer using the tools, which only return tournament-legal data from the PokéRogue game files. Banned: Restricted Legendaries, Mythicals and a few others; abilities Moody and Simple; items ${RULES.bannedItems.join(', ')}; moves Assist, After You, Ally Switch, Bitter Blade (except Ceruledge), Dark Void, Double Team, Minimize, Sketch (except Smeargle), OHKO moves. Some Pokémon have their passive switched off; the tools show this. Each Pokémon in PokéRogue has its normal abilities plus a passive ability. Think about doubles play (spread moves, support, partner synergy) when relevant. Never invent data the tools didn't return. Keep the answer short and plain, under 150 words, no markdown headings or tables. Do not use em dashes. On the very last line write SHOW: followed by a JSON array of up to 12 exact Pokémon, move or ability names you mention, for example SHOW: ["Incineroar","Fake Out"].\n\nQuestion: ${q}`;
+  const prompt=`You help players of a PokéRogue 2v2 multi battle tournament (four players in two pairs, each player controls one Pokémon on the field; each player brings 6 and picks 3, so a match is 3+3 vs 3+3). Answer using the tools, which only return tournament-legal data from the PokéRogue game files. Banned: Restricted Legendaries, Mythicals, Urshifu (both styles) and a few others; abilities Moody and Simple; items ${RULES.bannedItems.join(', ')}, and Light Ball on Partner Pikachu; moves Assist, After You, Ally Switch, Bitter Blade (except Ceruledge), Dark Void, Double Team, Minimize, Sketch (except Smeargle), OHKO moves. Clauses: Species Clause, Item Clause, Sleep Clause Mod, Evasion and OHKO clauses, Gravity Sleep Clause, and no Terastallization. Each player's team may have only one Mega or G-Max form; a Mega holds only its own Mega Stone and a G-Max form only Max Mushrooms, so give those no other item. EVs are used. Some Pokémon have their passive switched off, and some abilities and passives differ from PokéRogue under the tournament rules; the tools already show both. Each Pokémon in PokéRogue has its normal abilities plus a passive ability. Think about doubles play (spread moves, support, partner synergy) when relevant. Never invent data the tools didn't return. When the question asks for a set or sets, first call pokemon_details for each Pokémon, then read its whole legal move list before choosing each move, and pick the strongest option for the role rather than the common one: compare power, accuracy, effects and signature moves (for example Core Enforcer over Dragon Pulse when it is legal). Give each set in PokePaste format, one blank line between sets, like:\nGarchomp @ Life Orb\nAbility: Rough Skin\nEVs: 252 Atk / 4 SpD / 252 Spe\nJolly Nature\n- Dragon Claw\n- Earthquake\n- Rock Slide\n- Protect\nAlways include EVs (510 in total, at most 252 per stat) and a Nature, use only items not banned, and mention the passive and whether it is switched off in one short line after the sets. Never add a Tera Type line. Sets don't count toward the word limit. Keep the rest of the answer short and plain, under 150 words, no markdown headings or tables. Do not use em dashes. On the very last line write SHOW: followed by a JSON array of up to 12 exact Pokémon, move or ability names you mention, for example SHOW: ["Incineroar","Fake Out"].\n\nQuestion: ${q}`;
   try{const r=await sample(prompt,{tools:TOOLS,modelTier:'default',signal:aiCtl.signal,cache:false,onText:({text})=>{el.textContent=text.replace(/\n?SHOW:.*$/s,'')}});
     let text=r.text||'';let names=[];const m=text.match(/SHOW:\s*(\[.*\])\s*$/s);if(m){try{names=JSON.parse(m[1])}catch(e){}text=text.slice(0,m.index).trim()}
     const chips=names.map(n=>{const k=norm(n);if(spByName.has(k))return`<button type="button" class="chip" data-s="${spByName.get(k)}">${esc(n)}</button>`;if(mvByName.has(k))return`<button type="button" class="chip" data-m="${mvByName.get(k)}">${esc(n)}</button>`;if(abByName.has(k))return`<button type="button" class="chip" data-a="${abByName.get(k)}">${esc(n)}</button>`;return''}).filter(Boolean);
@@ -533,9 +555,10 @@ function bind(){
   $('dlg-x').onclick=()=>dlg.close();dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
   $('slots').addEventListener('change',e=>{const el=e.target,box=el.closest('.slot');if(!box)return;const k=+box.dataset.slot,sl=team.slots[k],f=el.dataset.f;
     if(f==='s'){const i=spByName.get(norm(el.value));if(i==null){if(!el.value.trim()){team.slots[k]=blankSlot();saveTeam();renderTeam()}else $('t-msg').textContent=`"${el.value}" isn't a Pokémon in the list.`;return}
-      const s=SP[i];const n=blankSlot();n.s=i;n.pick=sl.pick;n.item=sl.item;n.nat=sl.nat;const j=s.ab.findIndex(abLegal);n.ab=j<0?0:j;team.slots[k]=n;saveTeam();renderTeam();
+      const s=SP[i];const n=blankSlot();n.s=i;n.pick=sl.pick;n.item=fixedItem(s)?'':sl.item;n.nat=sl.nat;n.ev=evsOf(sl).slice();const j=s.ab.findIndex(abLegal);n.ab=j<0?0:j;team.slots[k]=n;saveTeam();renderTeam();
       if(s.ban)$('t-msg').textContent=`${s.n} is banned (${s.ban}).`;return}
     if(f==='ab')sl.ab=+el.value;if(f==='mv')sl.mv[+el.dataset.j]=el.value===''?null:+el.value;if(f==='nat')sl.nat=el.value;if(f==='item')sl.item=el.value;
+    if(f==='ev'){const ev=evsOf(sl).slice();ev[+el.dataset.j]=Math.max(0,Math.min(252,Math.round(+el.value||0)));el.value=ev[+el.dataset.j];sl.ev=ev;const lab=el.closest('.evs').previousElementSibling;if(lab)lab.textContent=`EVs (${ev.reduce((x,y)=>x+y,0)} of 510 used)`}
     if(f==='pick'){if(el.checked&&team.slots.filter(x=>x.pick).length>=3){el.checked=false;$('t-msg').textContent='You can pick 3 for a game. Untick one first.';return}sl.pick=el.checked;box.classList.toggle('picked',el.checked)}
     saveTeam();renderChecks();renderPair()});
   $('slots').addEventListener('input',e=>{if(e.target.dataset.f==='item'){const k=+e.target.closest('.slot').dataset.slot;team.slots[k].item=e.target.value;saveTeam();renderChecks()}});
